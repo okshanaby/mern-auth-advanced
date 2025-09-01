@@ -1,9 +1,15 @@
+import "dotenv/config";
 import express from "express";
-import authRouter from "./routes/authRoutes";
-const PORT = 5000;
+import connectDB from "./lib/mongodb.js";
+import authRouter from "./routes/authRoutes.js";
+const PORT = process.env.PORT || 5000;
 const app = express();
 
-app.get("/api/auth", authRouter);
+connectDB();
+
+app.use(express.json()); // middleware to let the client send a json
+
+app.use("/api/auth", authRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello from the server");

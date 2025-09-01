@@ -1,4 +1,5 @@
 import express from "express";
+import { registerUser } from "../controllers/authController.js";
 
 const authRouter = express.Router();
 
@@ -6,7 +7,7 @@ const authRouter = express.Router();
 authRouter.get("/users", (req, res) => {});
 
 // registering user
-authRouter.post("/register", (req, res) => {});
+authRouter.post("/register", registerUser);
 
 // login user
 authRouter.post("/login", (req, res) => {});
