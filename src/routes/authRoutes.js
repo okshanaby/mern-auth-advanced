@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser } from "../controllers/authController.js";
+import { loginUser, registerUser } from "../controllers/authController.js";
 
 const authRouter = express.Router();
 
@@ -10,7 +10,7 @@ authRouter.get("/users", (req, res) => {});
 authRouter.post("/register", registerUser);
 
 // login user
-authRouter.post("/login", (req, res) => {});
+authRouter.post("/login", loginUser);
 
 // logout user
 authRouter.post("/logout", (req, res) => {});
