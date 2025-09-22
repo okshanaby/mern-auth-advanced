@@ -65,6 +65,11 @@ export const loginUser = async (req, res, next) => {
       throw new ErrorHandler("Invalid credentials", 401, "loginUser");
     }
 
+    if (!user.isAccountVerified) {
+      // send email verification OTP
+      await sendVerifyOTPEmail(user);
+    }
+
     // create tokens
     const accessToken = createToken(user);
     const refreshToken = createToken(user, "7d");
@@ -94,10 +99,48 @@ export const loginUser = async (req, res, next) => {
 };
 
 export const verifyAccount = async (req, res, next) => {
+  const { otp, userId } = req.body;
+
   try {
-    res.status(200).json({
+    // check if user exist
+    const user = await userModel.findById(userId);
+
+    if (!user) {
+      throw new ErrorHandler(
+        "User not found! Please register an account",
+        401,
+        "verifyAccount"
+      );
+    }
+
+    // check if otp is expired
+    if (user.verifyOTPExpireAt < Date.now()) {
+      throw new ErrorHandler(
+        "OTP Expired! Please login to request again",
+        401,
+        "verifyAccount"
+      );
+    }
+
+    // check and verifyOTP
+    if (user.verifyOTP === "" || user.verifyOTP !== otp) {
+      throw new ErrorHandler(
+        "Invalid OTP! Please login to request again",
+        401,
+        "verifyAccount"
+      );
+    }
+
+    // update user data and save
+    user.isAccountVerified = true;
+    user.verifyOTP = "";
+    user.verifyOTPExpireAt = 0;
+
+    await user.save();
+
+    res.json({
       success: true,
-      message: "Account verified successfully",
+      message: "Email verified successfully",
     });
   } catch (error) {
     next(error);
