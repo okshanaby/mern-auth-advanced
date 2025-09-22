@@ -1,7 +1,8 @@
 import userModel from "../models/userModel.js";
 import { comparePassword, createToken, hashPassword } from "../modules/auth.js";
+import ErrorHandler from "../utils/errorHandler.js";
 
-export const registerUser = async (req, res) => {
+export const registerUser = async (req, res, next) => {
   const { username, email, password } = req.body;
 
   // validate user inputs
@@ -11,10 +12,7 @@ export const registerUser = async (req, res) => {
     const existingUser = await userModel.findOne({ email });
 
     if (existingUser) {
-      return res.status(401).json({
-        success: false,
-        message: "User already exist",
-      });
+      throw new ErrorHandler("User already exist", 401);
     }
 
     // hash password
@@ -31,14 +29,11 @@ export const registerUser = async (req, res) => {
   } catch (error) {
     console.log("🚀 ~ registerUser ~ error:", error);
 
-    res.json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-export const loginUser = async (req, res) => {
+export const loginUser = async (req, res, next) => {
   // validate user input
 
   const { email, password } = req.body;
@@ -48,20 +43,18 @@ export const loginUser = async (req, res) => {
     const user = await userModel.findOne({ email });
 
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User not found! Please register",
-      });
+      throw new ErrorHandler(
+        "User not found! Please register",
+        401,
+        "loginUser"
+      );
     }
 
     // compare password
     const matchedPassword = await comparePassword(password, user.password);
 
     if (!matchedPassword) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid credentials",
-      });
+      throw new ErrorHandler("Invalid credentials", 401, "loginUser");
     }
 
     // create tokens
@@ -88,11 +81,6 @@ export const loginUser = async (req, res) => {
       refreshToken,
     });
   } catch (error) {
-    console.log("🚀 ~ loginUser ~ error:", error);
-
-    res.json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
