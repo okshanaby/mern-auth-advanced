@@ -1,5 +1,9 @@
 import express from "express";
-import { loginUser, registerUser } from "../controllers/authController.js";
+import {
+  loginUser,
+  registerUser,
+  verifyAccount,
+} from "../controllers/authController.js";
 
 const authRouter = express.Router();
 
@@ -14,5 +18,8 @@ authRouter.post("/login", loginUser);
 
 // logout user
 authRouter.post("/logout", (req, res) => {});
+
+// verify account
+authRouter.post("/verify-account", verifyAccount);
 
 export default authRouter;

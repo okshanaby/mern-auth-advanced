@@ -1,5 +1,10 @@
 import userModel from "../models/userModel.js";
-import { comparePassword, createToken, hashPassword } from "../modules/auth.js";
+import {
+  comparePassword,
+  createToken,
+  hashPassword,
+  sendVerifyOTPEmail,
+} from "../modules/auth.js";
 import ErrorHandler from "../utils/errorHandler.js";
 
 export const registerUser = async (req, res, next) => {
@@ -12,7 +17,7 @@ export const registerUser = async (req, res, next) => {
     const existingUser = await userModel.findOne({ email });
 
     if (existingUser) {
-      throw new ErrorHandler("User already exist", 401);
+      throw new ErrorHandler("User already exist", 401, "registerUser");
     }
 
     // hash password
@@ -21,6 +26,9 @@ export const registerUser = async (req, res, next) => {
     // create new user and save to db
     const user = new userModel({ username, email, password: hashedPassword });
     await user.save();
+
+    // send email verification OTP
+    await sendVerifyOTPEmail(user);
 
     res.status(201).json({
       success: true,
@@ -79,6 +87,17 @@ export const loginUser = async (req, res, next) => {
       message: "Welcome back",
       accessToken,
       refreshToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyAccount = async (req, res, next) => {
+  try {
+    res.status(200).json({
+      success: true,
+      message: "Account verified successfully",
     });
   } catch (error) {
     next(error);

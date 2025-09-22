@@ -7,9 +7,8 @@ const userSchema = mongoose.Schema({
   refreshToken: { type: String },
   otp: { type: String },
   isAccountVerified: { type: Boolean, default: false },
-  // verifyOTP: { type: String, default: "" },
-  // verifyOTPExpireAt: { type: Number, default: 0 },
-  // isAccountVerified: { type: Boolean, default: false },
+  verifyOTP: { type: String, default: "" },
+  verifyOTPExpireAt: { type: Number, default: 0 },
   // resetOTP: { type: String, default: "" },
   // resetOTPExpireAt: { type: Number, default: 0 },
 });
